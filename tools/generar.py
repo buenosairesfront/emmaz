@@ -1,5 +1,10 @@
 """Hablon: genera la voz de cada palabra de lib/palabras.lua (corre en la Mac).
 
+  python tools/generar.py [es|de|ja]     (es si no se dice nada)
+
+es: lib/palabras.lua -> audio/ y lib/indice.lua (como siempre)
+de, ja: lib/<idioma>/palabras.lua -> audio/<idioma>/ y lib/<idioma>/indice.lua
+
 Salida (en hablon/audio/ y hablon/lib/indice.lua):
   habla.wav           cada palabra tal cual la dice la voz de IA (Piper)
   canto_NN.wav        cada palabra afinada en la nota MIDI NN (WORLD), con la
@@ -19,7 +24,22 @@ from piper import PiperVoice, SynthesisConfig
 from pronuncia import texto
 
 RAIZ = Path(__file__).resolve().parent.parent
-VOZ = Path(__file__).resolve().parent / "voces" / "es_AR-daniela-high.onnx"
+VOCES = Path(__file__).resolve().parent / "voces"
+# idioma: voz de Piper, hablante (None = única) y punto final
+IDIOMAS = {
+    "es": dict(voz="es_AR-daniela-high", spk=None, fin="."),
+    "de": dict(voz="de_DE-kerstin-medium", spk=None, fin="."),
+    "ja": dict(voz="ja_JP-hi_fi_captain-medium", spk=0, fin="。"),   # 0 = mujer
+}
+LANG = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in IDIOMAS else "es"
+CONF = IDIOMAS[LANG]
+VOZ = VOCES / (CONF["voz"] + ".onnx")
+LIB = RAIZ / "lib" if LANG == "es" else RAIZ / "lib" / LANG
+AUDIO = RAIZ / "audio" if LANG == "es" else RAIZ / "audio" / LANG
+# para dibujar la boca en japonés: fonemas de Piper -> letras latinas
+PROSODIA = set("↑↓#,.?^$_ ")
+A_LATIN = {"ɸ": "f", "ɯ": "u", "ɾ": "r", "ʔ": "", "j": "y", "ɕ": "sh", "ʑ": "j",
+           "ɲ": "n", "ŋ": "n", "ɴ": "n", "ç": "h", "ʲ": "y", "ː": ""}
 NIVELES = list(range(52, 77, 3))   # E3 .. E5 cada 3 semitonos (9 notas)
 FP = 5.0                           # milisegundos por cuadro de WORLD
 LOOP_S = 0.32                      # largo del loop de la vocal sostenida
@@ -29,7 +49,7 @@ HUECO = 0.02                       # silencio entre palabras en los archivos
 
 
 def leer_palabras():
-    txt = (RAIZ / "lib" / "palabras.lua").read_text(encoding="utf-8")
+    txt = (LIB / "palabras.lua").read_text(encoding="utf-8")
     txt = re.sub(r"--[^\n]*", "", txt)
     return re.findall(r'"([^"]+)"', txt)
 
@@ -176,7 +196,18 @@ def sintetizar(pc, sr, midi):
 EN_FRASE = {"la": "la casa"}
 
 
+def fonemas(voz, txt):
+    """los fonemas de Piper sin los signos de prosodia"""
+    return [f for s in voz.phonemize(txt) for f in s if f not in PROSODIA]
+
+
+def latin(voz, p):
+    return "".join(A_LATIN.get(f, f) for f in fonemas(voz, p + CONF["fin"]))
+
+
 def decir(voz, voz_al, p, cfg):
+    if LANG != "es":
+        return np.concatenate([c.audio_float_array for c in voz.synthesize(p + CONF["fin"], cfg)])
     if p not in EN_FRASE:
         return np.concatenate([c.audio_float_array for c in voz.synthesize(texto(p) + ".", cfg)])
     ch = list(voz_al.synthesize(EN_FRASE[p] + ".", cfg, include_alignments=True))[0]
@@ -204,7 +235,7 @@ def main():
     voz = PiperVoice.load(str(VOZ))
     voz_al = PiperVoice.load(str(VOZ), include_alignments=True)
     sr = voz.config.sample_rate
-    cfg = SynthesisConfig(length_scale=1.0, noise_scale=0.6, noise_w_scale=0.7)
+    cfg = SynthesisConfig(length_scale=1.0, noise_scale=0.6, noise_w_scale=0.7, speaker_id=CONF["spk"])
     hueco = np.zeros(int(sr * HUECO))
     habla, canto = [hueco], {m: [hueco] for m in NIVELES}
     pos_h, pos_c = len(hueco), len(hueco)
@@ -214,6 +245,8 @@ def main():
         x = fundido(nivelar(recortar(x, sr)), sr)
         pc = preparar_canto(x, sr)
         ent = {"txt": p, "hs": pos_h, "he": pos_h + len(x), "sil": silueta(x)}
+        if LANG == "ja":
+            ent["rom"] = latin(voz, p)
         habla += [x, hueco]
         pos_h += len(x) + len(hueco)
         ls = {}
@@ -229,7 +262,7 @@ def main():
         pos_c += largo + len(hueco)
         indice.append(ent)
         print(f"  {i + 1:3d} {p}")
-    out = RAIZ / "audio"
+    out = AUDIO
     out.mkdir(exist_ok=True)
     for f in out.glob("*.wav"):
         f.unlink()
@@ -243,11 +276,12 @@ def main():
         txt = e["txt"].replace('"', '\\"')
         L.append(f'    {{ txt = "{txt}", hs = {e["hs"]}, he = {e["he"]}, st = {e["st_"]}, '
                  f'ls = {e["ls"]}, le = {{{", ".join(map(str, e["le"]))}}}, ts = {e["ts"]}, en = {e["en"]}, '
-                 f'sil = {{{", ".join(map(str, e["sil"]))}}} }},')
+                 f'sil = {{{", ".join(map(str, e["sil"]))}}}'
+                 + (f', rom = "{e["rom"]}"' if "rom" in e else "") + ' },')
     L += ["  },", "}", ""]
-    (RAIZ / "lib" / "indice.lua").write_text("\n".join(L), encoding="utf-8")
+    (LIB / "indice.lua").write_text("\n".join(L), encoding="utf-8")
     tot = sum(f.stat().st_size for f in out.glob("*.wav")) / 1e6
-    print(f"listo: audio/ ({tot:.1f} MB) y lib/indice.lua")
+    print(f"listo ({LANG}): {out.relative_to(RAIZ)}/ ({tot:.1f} MB) y {(LIB / 'indice.lua').relative_to(RAIZ)}")
 
 
 if __name__ == "__main__":

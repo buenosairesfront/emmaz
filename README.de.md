@@ -2,7 +2,7 @@
 
 # EMMA Z
 
-Eine Frau, die spricht und singt. Ein Script für [monome norns](https://monome.org/docs/norns/): eine echte menschliche Stimme (auf Spanisch) sagt einzelne Wörter, singt sie als Melodie oder liest Gedichte, die sie selbst schreibt, während ihr Gesicht auf dem Display bei jeder Silbe den Mund bewegt.
+Eine Frau, die spricht und singt. Ein Script für [monome norns](https://monome.org/docs/norns/): eine echte menschliche Stimme (auf Spanisch, Deutsch oder Japanisch; PARAMS > EMMA Z > language) sagt einzelne Wörter, singt sie als Melodie oder liest Gedichte, die sie selbst schreibt, während ihr Gesicht auf dem Display bei jeder Silbe den Mund bewegt.
 
 ![EMMA Z](docs/poem.png)
 
@@ -42,3 +42,5 @@ Dann **norns neu starten** (SYSTEM > RESTART), damit die Engine `Hablon` kompili
 ## Credits
 
 Gemacht von [Buenos Aires Front](https://github.com/buenosairesfront) / U-MA. Stimme erzeugt mit [Piper](https://github.com/rhasspy/piper) (es_AR daniela). Wörter und Gedichtmuster von J. L. Bixen. MIT-Lizenz.
+
+Der Code steht unter der MIT-Lizenz. Die japanische Stimme (Hi-Fi-CAPTAIN, CC BY-NC-SA 4.0): das Audio in `audio/ja/` ist nur für nicht-kommerzielle Nutzung.

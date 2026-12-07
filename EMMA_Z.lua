@@ -47,6 +47,14 @@ local FRASES = include("lib/frases")   -- versos dichos de corrido (tools/frases
 local BUF_FRASES = 10
 local POR_TXT = {}
 for i, e in ipairs(W) do POR_TXT[e.txt] = i end
+-- idiomas: cada uno trae sus palabras, versos y audio (tools/generar.py <idioma>)
+local IDIOMAS = {"es", "de", "ja"}
+local IDIOMA_NAMES = {"spanish", "german", "japanese"}
+local idioma = "es"
+local GLIFOS = nil          -- japonés: cada palabra es una imagen (de J. L. Bixen)
+local bocas_cache = {}
+local glifo_cache = {}
+local cargar_idioma
 
 local note_names = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
 local VOICE_MODES = {"SING", "SPEAK"}
@@ -357,7 +365,7 @@ local auto_on = false
 local auto_clock = nil
 local auto_flash = 0
 local set_auto
-local lee_verso, frase_siguiente
+local lee_verso, frase_siguiente, bolsa
 local leyendo = false
 
 -- K2 tocado: dice una palabra
@@ -424,13 +432,15 @@ end
 -- AUTO POEM: versos inventados, uno tras otro, sin grilla
 -- ============================================================
 -- palabras de enlace (artículos, preposiciones): menos pausa después
-local ENLACE = {}
+local ENLACE_ES, ENLACE = {}, nil
 for _, t in ipairs{"el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del",
   "y", "como", "en", "con", "sin", "bajo", "sobre", "entre", "contra", "hacia",
-  "desde", "tras"} do ENLACE[t] = true end
+  "desde", "tras"} do ENLACE_ES[t] = true end
+ENLACE = ENLACE_ES
 -- artículos, "como", "del" e "y": van pegados a la palabra que sigue, sin acento propio
-local ARTICULO = {el = true, la = true, los = true, las = true,
+local ARTICULO_ES = {el = true, la = true, los = true, las = true,
   como = true, del = true, y = true}
+local ARTICULO = ARTICULO_ES
 
 -- la entonación de una frase: arranca un poco arriba, va bajando y la
 -- última palabra cae (afirmación); en SING, la última vuelve a la tónica
@@ -465,7 +475,7 @@ local function di_tramo(w, a, b, vel, fin)
 end
 
 -- los versos del banco salen en orden mezclado, sin repetir hasta agotarlos
-local bolsa = {}
+bolsa = {}
 frase_siguiente = function()
   if #bolsa == 0 then
     for i = 1, #FRASES do bolsa[i] = i end
@@ -624,6 +634,10 @@ local function add_params()
   for i, p in ipairs(PRESETS) do pn[i] = p.n end
   params:add_option("preset", "preset", pn, 1)
   params:set_action("preset", function() if not loading then load_preset() end end)
+  params:add_option("idioma", "language", IDIOMA_NAMES, 1)
+  params:set_action("idioma", function(v)
+    if not loading and IDIOMAS[v] ~= idioma then cargar_idioma(IDIOMAS[v]) end
+  end)
   params:add_option("vmode", "voice", VOICE_MODES, 1)
   params:add_option("wmode", "word", WORD_MODES, 1)
   params:set_action("wmode", function(v) if v == 3 and not loading then nuevo_verso() end end)
@@ -696,13 +710,42 @@ local SPLASH_IN, SPLASH_HOLD, SPLASH_FADE = 0.4, 2.0, 0.6
 local uma_intro = include("lib/uma_splash_particles")
 local uma_sound = include("lib/uma_splash")
 
+-- cambia de idioma: palabras, versos, gramática y audio (el motor libera el
+-- audio anterior y carga el nuevo: no hace falta reiniciar nada)
+cargar_idioma = function(l)
+  set_auto(false)
+  set_play(false)
+  engine.todo_suelta()
+  voces, held, retenidas = {}, {}, {}
+  idioma = l
+  local base = norns.state.path .. (l == "es" and "lib/" or ("lib/" .. l .. "/"))
+  IDX = dofile(base .. "indice.lua")
+  W, NIV, SR = IDX.palabras, IDX.niveles, IDX.sr
+  poema = dofile(base .. "poema.lua")
+  FRASES = util.file_exists(base .. "frases.lua") and dofile(base .. "frases.lua") or {}
+  GLIFOS = util.file_exists(base .. "glifos.lua") and dofile(base .. "glifos.lua") or nil
+  ENLACE = poema.ENLACE or ENLACE_ES
+  ARTICULO = poema.ARTICULO or ARTICULO_ES
+  POR_TXT = {}
+  for i, e in ipairs(W) do POR_TXT[e.txt] = i end
+  bocas_cache, glifo_cache, bolsa = {}, {}, {}
+  verso, vpos = {}, 1
+  last_word, last_target = nil, nil
+  local pw = params:lookup_param("word")
+  pw.max = #W
+  if pv("word") > #W then params:set("word", 1) end
+  cur = util.clamp(pv("word"), 1, #W)
+  shown = cur
+  engine.cargar(norns.state.path .. (l == "es" and "audio" or ("audio/" .. l)))
+  if pv("wmode") == 3 then nuevo_verso() end
+end
+
 local function skip_splash()
   if splash_start and util.time() - splash_start < uma_intro.DUR then uma_sound.sound_off() end
   splash_start = nil
 end
 
 function init()
-  engine.cargar(norns.state.path .. "audio")
   midi_in = {}
   for i = 1, #midi.vports do
     midi_in[i] = midi.connect(i)
@@ -718,6 +761,7 @@ function init()
   if not fresh then params:read(STATE_FILE) end
   params:bang()
   loading = false
+  cargar_idioma(IDIOMAS[pv("idioma")])
   update_eco_time()
 
   uma_sound.sound_on(norns.state.path .. "lib/uma_particles.wav")
@@ -907,15 +951,15 @@ local VISEMA = {
   k = {o = 0.35, w = 0.85, p = 1}, q = {o = 0.35, w = 0.8, p = 1},
   y = {o = 0.3,  w = 1.1,  p = 1, d = true}, x = {o = 0.3, w = 1.0, p = 1},
 }
-local SIN_ACENTO = {["á"] = "a", ["é"] = "e", ["í"] = "i", ["ó"] = "o", ["ú"] = "u", ["ü"] = "u"}
+local SIN_ACENTO = {["á"] = "a", ["é"] = "e", ["í"] = "i", ["ó"] = "o", ["ú"] = "u", ["ü"] = "u",
+  ["ä"] = "e", ["ö"] = "o", ["Ä"] = "e", ["Ö"] = "o", ["Ü"] = "u", ["ß"] = "s"}
 local VOCALES = {a = true, e = true, i = true, o = true, u = true}
 local REPOSO = {o = 0, w = 0.85, p = 1}
 
 -- la palabra como una fila de bocas, con su lugar en el tiempo (0..1)
-local bocas_cache = {}
 local function bocas(w)
   if bocas_cache[w] then return bocas_cache[w] end
-  local t = W[w].txt:lower()
+  local t = (W[w].rom or W[w].txt):lower()
   local ls = {}
   for ch in t:gmatch("[%z\1-\127\194-\244][\128-\191]*") do ls[#ls + 1] = SIN_ACENTO[ch] or ch end
   local seq, total, ult = {}, 0, REPOSO
@@ -1186,7 +1230,65 @@ end
 local TX0, TX1 = 66, 127                -- la columna de texto
 local TCX = (TX0 + TX1) / 2
 
+-- japonés: la palabra como imagen (tools/glifos.py), con un solo
+-- screen.poke; 2 = trazo pleno, 1 = medio tono. grande: la de 22 px
+local function glifo(txt, l, grande)
+  local g = GLIFOS and GLIFOS[txt]
+  if not g then return nil end
+  local gw, gh, d = g.w, 12, g.d
+  if grande then gw, gh, d = g.W2, g.H2, g.D2 end
+  local key = txt .. "|" .. l .. "|" .. (grande and "g" or "c")
+  local s = glifo_cache[key]
+  if not s then
+    -- medio tono: si queda en un gris bajo se apaga (los grises bajos rayan el OLED)
+    local medio = math.floor(l * 0.45 + 0.5)
+    if medio < 5 then medio = 0 end
+    local px = {[48] = string.char(0), [49] = string.char(medio), [50] = string.char(l)}
+    local t = {}
+    for i = 1, gw * gh do t[i] = px[d:byte(i)] or px[48] end
+    s = table.concat(t)
+    glifo_cache[key] = s
+  end
+  return s, gw, gh
+end
+
+local function draw_glifos()
+  local poema_on = (auto_on or pv("wmode") == 3) and #verso > 0
+  local ancho = TX1 - TX0
+  if poema_on then
+    local actual = vpos - 1
+    local ren, fila, x, pos = {}, 1, 0, {}
+    for i, w in ipairs(verso) do
+      local g = GLIFOS[W[w].txt]
+      local tw = g and g.w or 0
+      if x > 0 and x + tw > ancho then fila = fila + 1; x = 0 end
+      pos[i] = {f = fila, x = x}
+      ren[fila] = (ren[fila] or 0) + (x > 0 and 2 or 0) + tw
+      x = x + tw + 2
+    end
+    local ALTO = 15
+    local y0 = math.floor(32 - fila * ALTO / 2)
+    for i, w in ipairs(verso) do
+      local p = pos[i]
+      local l = i == actual and 15 or (i < actual and 7 or 9)
+      if verso_flash > 0 and i ~= actual then l = math.max(4, 9 - verso_flash // 2) end
+      local s, gw, gh = glifo(W[w].txt, l, false)
+      local y = y0 + (p.f - 1) * ALTO
+      if s and y >= 0 and y + gh <= 64 then
+        screen.poke(math.floor(TCX - ren[p.f] / 2 + p.x), y, gw, gh, s)
+      end
+    end
+  else
+    local e = W[shown]
+    local g = GLIFOS[e.txt]
+    if not g then return end
+    local s, gw, gh = glifo(e.txt, 11 + math.floor(4 * flash + 0.5), true)
+    screen.poke(math.floor(TCX - gw / 2), math.floor(32 - gh / 2), gw, gh, s)
+  end
+end
+
 local function draw_subtitulo()
+  if GLIFOS then return draw_glifos() end
   local poema_on = (auto_on or pv("wmode") == 3) and #verso > 0
   screen.font_face(7)
   if poema_on then

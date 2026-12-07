@@ -2,7 +2,7 @@
 
 # EMMA Z
 
-一个会说话也会唱歌的女人。[monome norns](https://monome.org/docs/norns/) 脚本：真实的人声（西班牙语）说出单词、用旋律唱出来，或朗读她自己写的诗，屏幕上她的脸随每个音节动嘴。
+一个会说话也会唱歌的女人。[monome norns](https://monome.org/docs/norns/) 脚本：真实的人声（西班牙语、德语或日语；在 PARAMS > EMMA Z > language 切换）说出单词、用旋律唱出来，或朗读她自己写的诗，屏幕上她的脸随每个音节动嘴。
 
 ![EMMA Z](docs/poem.png)
 
@@ -42,3 +42,5 @@
 ## 致谢
 
 由 [Buenos Aires Front](https://github.com/buenosairesfront) / U-MA 制作。人声由 [Piper](https://github.com/rhasspy/piper)（es_AR daniela）生成。单词与诗的模板来自 J. L. Bixen。MIT 许可。
+
+代码采用 MIT 许可。日语人声（Hi-Fi-CAPTAIN，CC BY-NC-SA 4.0）：`audio/ja/` 中的音频仅限非商业用途。

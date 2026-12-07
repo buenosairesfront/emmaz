@@ -2,7 +2,7 @@
 
 # EMMA Z
 
-話して歌う女性。[monome norns](https://monome.org/docs/norns/) 用のスクリプト：本物の人間の声（スペイン語）が単語を話し、メロディーで歌い、自分で書いた詩を朗読します。画面の顔は音節ごとに口を動かします。
+話して歌う女性。[monome norns](https://monome.org/docs/norns/) 用のスクリプト：本物の人間の声（スペイン語・ドイツ語・日本語。PARAMS > EMMA Z > language で切り替え）が単語を話し、メロディーで歌い、自分で書いた詩を朗読します。画面の顔は音節ごとに口を動かします。
 
 ![EMMA Z](docs/poem.png)
 
@@ -42,3 +42,5 @@ maiden から：
 ## クレジット
 
 [Buenos Aires Front](https://github.com/buenosairesfront) / U-MA 制作。声は [Piper](https://github.com/rhasspy/piper)（es_AR daniela）で生成。単語と詩の型は J. L. Bixen より。MIT ライセンス。
+
+コードは MIT ライセンス。日本語の声（Hi-Fi-CAPTAIN、CC BY-NC-SA 4.0）：`audio/ja/` の音声は非商用に限ります。

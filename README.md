@@ -4,13 +4,15 @@
 
 A woman who speaks and sings. A script for
 [monome norns](https://monome.org/docs/norns/): a real human voice (in
-Spanish) says single words, sings them with melodies, or reads poems that
+Spanish, German or Japanese) says single words, sings them with melodies, or reads poems that
 she writes herself, while her face on the screen moves its mouth with every
 syllable.
 
 ![EMMA Z reading a poem](docs/poem.png)
 
-- **251 words** recorded with a neural voice, tuned to 9 notes for singing
+- **3 languages**: Spanish (251 words), German and Japanese (from J. L. Bixen),
+  each with its own voice; switch in PARAMS > EMMA Z > language
+- every word recorded with a neural voice and tuned to 9 notes for singing
 - **SPEAK or SING**: spoken words, or sung ones held across several notes
 - **RANDOM, FIXED or POEM**: a random word, always the same one, or whole
   verses read like someone reading aloud
@@ -34,7 +36,7 @@ From maiden:
 
 Then **restart norns** (SYSTEM > RESTART) so the `Hablon` engine compiles,
 and load **emmaz** from SELECT. The download is about 110 MB (the voice
-recordings).
+recordings, three languages).
 
 ## Controls
 
@@ -69,6 +71,12 @@ AUTO POEM, reverb and the rest are in PARAMS > EMMA Z.
 ## Credits
 
 Made by [Buenos Aires Front](https://github.com/buenosairesfront) / U-MA.
-Voice generated with [Piper](https://github.com/rhasspy/piper)
-(es_AR daniela). Words and poem patterns from J. L. Bixen.
-Released under the MIT license.
+Voices generated with [Piper](https://github.com/rhasspy/piper):
+es_AR daniela, de_DE kerstin (CC0) and ja_JP hi_fi_captain. Words and poem
+patterns from J. L. Bixen. The German and Japanese grammar is rule-based and
+has not been checked by native speakers.
+
+The code is released under the MIT license. The Japanese voice is trained on
+[Hi-Fi-CAPTAIN](https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/)
+(CC BY-NC-SA 4.0), so the Japanese audio in `audio/ja/` is for
+non-commercial use only and shares that license.

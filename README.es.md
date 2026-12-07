@@ -3,13 +3,15 @@
 # EMMA Z
 
 Una mujer que habla y canta. Un script para
-[monome norns](https://monome.org/docs/norns/): una voz humana real dice
-palabras sueltas, las canta con melodías o lee poemas que escribe ella
+[monome norns](https://monome.org/docs/norns/): una voz humana real (en
+castellano, alemán o japonés) dice palabras sueltas, las canta con melodías o lee poemas que escribe ella
 misma, mientras su cara en la pantalla mueve la boca con cada sílaba.
 
 ![EMMA Z leyendo un poema](docs/poem.png)
 
-- **251 palabras** grabadas con una voz neuronal, afinadas en 9 notas para cantar
+- **3 idiomas**: castellano (251 palabras), alemán y japonés (de J. L. Bixen),
+  cada uno con su voz; se cambia en PARAMS > EMMA Z > language
+- cada palabra grabada con una voz neuronal y afinada en 9 notas para cantar
 - **SPEAK o SING**: palabras dichas, o cantadas sosteniendo varias notas
 - **RANDOM, FIXED o POEM**: una palabra al azar, siempre la misma, o versos
   enteros leídos como alguien que lee en voz alta
@@ -33,7 +35,7 @@ Desde maiden:
 
 Después **reiniciá la norns** (SYSTEM > RESTART) para que compile el motor
 `Hablon`, y cargá **emmaz** desde SELECT. La descarga pesa unos 110 MB (las
-grabaciones de la voz).
+grabaciones de la voz, tres idiomas).
 
 ## Controles
 
@@ -68,5 +70,12 @@ AUTO POEM, la reverb y lo demás están en PARAMS > EMMA Z.
 ## Créditos
 
 Hecho por [Buenos Aires Front](https://github.com/buenosairesfront) / U-MA.
-Voz generada con [Piper](https://github.com/rhasspy/piper) (es_AR daniela).
-Palabras y moldes de poema de J. L. Bixen. Licencia MIT.
+Voces generadas con [Piper](https://github.com/rhasspy/piper): es_AR daniela,
+de_DE kerstin (CC0) y ja_JP hi_fi_captain. Palabras y moldes de poema de
+J. L. Bixen. La gramática en alemán y japonés está armada por reglas y no la
+revisaron hablantes nativos.
+
+El código tiene licencia MIT. La voz japonesa está entrenada con
+[Hi-Fi-CAPTAIN](https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/)
+(CC BY-NC-SA 4.0): el audio japonés de `audio/ja/` es solo para uso no
+comercial y comparte esa licencia.

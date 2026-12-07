@@ -40,6 +40,9 @@ recordings, three languages).
 
 ## Controls
 
+After the intro EMMA asks for the language (ESPAÑOL, DEUTSCH, 日本語): turn
+any encoder to choose and press K2 or K3. The last one used comes selected.
+
 | control | action |
 |---|---|
 | E1 | word |

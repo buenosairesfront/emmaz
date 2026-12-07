@@ -55,6 +55,9 @@ local GLIFOS = nil          -- japonés: cada palabra es una imagen (de J. L. Bi
 local bocas_cache = {}
 local glifo_cache = {}
 local cargar_idioma
+-- al arrancar, después de la presentación: elegir el idioma
+local eligiendo, sel_idioma, sel_press = true, 1, {}
+local SEL_NAMES = {"ESPAÑOL", "DEUTSCH", "日本語"}
 
 local note_names = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}
 local VOICE_MODES = {"SING", "SPEAK"}
@@ -762,6 +765,7 @@ function init()
   params:bang()
   loading = false
   cargar_idioma(IDIOMAS[pv("idioma")])
+  sel_idioma, eligiendo = pv("idioma"), true
   update_eco_time()
 
   uma_sound.sound_on(norns.state.path .. "lib/uma_particles.wav")
@@ -802,6 +806,10 @@ end
 function enc(n, d)
   toque_t = util.time()
   if splash_start or not params.lookup["preset"] then return end
+  if eligiendo then
+    sel_idioma = util.clamp(sel_idioma + (d > 0 and 1 or -1), 1, #IDIOMAS)
+    return
+  end
   local dir = d > 0 and 1 or -1
   if n == 1 then
     if k3_held then
@@ -837,9 +845,22 @@ function enc(n, d)
   end
 end
 
+-- pantalla de idioma: K2 o K3 (al soltar) confirma; una tecla que se apretó
+-- antes de que apareciera (la que salteó la presentación) no cuenta
+local function key_idioma(n, z)
+  if n == 1 then return end
+  if z == 1 then sel_press[n] = true return end
+  if not sel_press[n] then return end
+  sel_press = {}
+  eligiendo = false
+  k3_held, k2_press = false, nil
+  if sel_idioma ~= pv("idioma") then params:set("idioma", sel_idioma) end
+end
+
 function key(n, z)
   toque_t = util.time()
   if not params.lookup["preset"] then return end
+  if eligiendo and not splash_start then return key_idioma(n, z) end
   if n == 1 then
     if z == 1 then
       if splash_start then skip_splash() end
@@ -865,8 +886,11 @@ function key(n, z)
       end
     end
   elseif n == 3 then
+    if splash_start then
+      if z == 1 then skip_splash() end
+      return
+    end
     k3_held = (z == 1)
-    if z == 1 and splash_start then skip_splash() end
     if z == 1 then
       k3_turned = false
       local press = util.time()
@@ -1466,6 +1490,50 @@ local function draw_splash(alpha)
   screen.update()
 end
 
+-- la pantalla de idioma: los tres nombres, el elegido brillante y con flechas
+local sel_glifos = nil
+local function draw_idiomas(now)
+  screen.clear()
+  screen.font_face(1)
+  screen.font_size(8)
+  screen.level(6)
+  screen.move(64, 9)
+  screen.text_center("LANGUAGE")
+  for i, nombre in ipairs(SEL_NAMES) do
+    local y = 10 + i * 16
+    local on = i == sel_idioma
+    local l = on and 15 or 5
+    local ancho
+    if i == 3 then
+      -- japonés: la imagen de 日本語 (la fuente de norns no tiene esas letras)
+      sel_glifos = sel_glifos or dofile(norns.state.path .. "lib/ja/glifos.lua")
+      local g = sel_glifos["日本語"]
+      ancho = g.w
+      local t = {}
+      for k = 1, g.w * g.h do t[k] = g.d:byte(k) == 48 and "\0" or string.char(l) end
+      screen.poke(64 - g.w // 2, y - 12, g.w, g.h, table.concat(t))
+    else
+      screen.font_face(7)
+      screen.font_size(12)
+      ancho = screen.text_extents(nombre)
+      screen.level(l)
+      screen.move(64 - ancho / 2, y)
+      screen.text(nombre)
+    end
+    if on then
+      local dx = math.floor(1.5 * math.sin(now * 6) + 0.5)
+      screen.level(15)
+      screen.font_face(1)
+      screen.font_size(8)
+      screen.move(64 - ancho / 2 - 9 + dx, y - 3)
+      screen.text(">")
+      screen.move(64 + ancho / 2 + 5 - dx, y - 3)
+      screen.text("<")
+    end
+  end
+  screen.update()
+end
+
 local function tick(dt)
   for k, v in pairs(pulse) do pulse[k] = math.max(0, v - 1) end
   preset_flash = math.max(0, preset_flash - 1)
@@ -1499,6 +1567,7 @@ function redraw()
     elseif e < t3 then draw_splash(1 - (e - t2) / SPLASH_FADE) return
     else splash_start = nil end
   end
+  if eligiendo then return draw_idiomas(now) end
   local dt = last_t and math.min(0.2, now - last_t) or 1 / 30
   last_t = now
   tick(dt)

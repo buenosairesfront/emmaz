@@ -30,7 +30,7 @@ def cuantiza(hx, w, h):
 
 
 def main():
-    ws = palabras()
+    ws = palabras() + ["日本語"]   # 日本語: para la pantalla de elegir idioma
     with tempfile.TemporaryDirectory() as t:
         lista = Path(t) / "lista.txt"
         lineas = []

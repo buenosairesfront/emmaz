@@ -39,6 +39,10 @@ grabaciones de la voz, tres idiomas).
 
 ## Controles
 
+Después de la presentación EMMA pregunta el idioma (ESPAÑOL, DEUTSCH, 日本語):
+girá cualquier perilla para elegir y apretá K2 o K3. Viene marcado el último
+que usaste.
+
 | control | acción |
 |---|---|
 | E1 | palabra |

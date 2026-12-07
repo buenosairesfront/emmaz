@@ -16,10 +16,10 @@
 在 maiden 中：
 
 ```
-;install https://github.com/buenosairesfront/EMMA_Z
+;install https://github.com/buenosairesfront/emmaz
 ```
 
-然后**重启 norns**（SYSTEM > RESTART）以编译 `Hablon` 引擎，再从 SELECT 载入 **EMMA_Z**。下载约 110 MB（人声录音）。
+然后**重启 norns**（SYSTEM > RESTART）以编译 `Hablon` 引擎，再从 SELECT 载入 **emmaz**。下载约 110 MB（人声录音）。
 
 ## 操作
 

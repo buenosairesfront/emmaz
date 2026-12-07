@@ -28,11 +28,11 @@ misma, mientras su cara en la pantalla mueve la boca con cada sílaba.
 Desde maiden:
 
 ```
-;install https://github.com/buenosairesfront/EMMA_Z
+;install https://github.com/buenosairesfront/emmaz
 ```
 
 Después **reiniciá la norns** (SYSTEM > RESTART) para que compile el motor
-`Hablon`, y cargá **EMMA_Z** desde SELECT. La descarga pesa unos 110 MB (las
+`Hablon`, y cargá **emmaz** desde SELECT. La descarga pesa unos 110 MB (las
 grabaciones de la voz).
 
 ## Controles

@@ -16,10 +16,10 @@
 maiden から：
 
 ```
-;install https://github.com/buenosairesfront/EMMA_Z
+;install https://github.com/buenosairesfront/emmaz
 ```
 
-その後 **norns を再起動**（SYSTEM > RESTART）して `Hablon` エンジンをコンパイルし、SELECT から **EMMA_Z** を読み込みます。ダウンロードは約 110 MB（声の録音）。
+その後 **norns を再起動**（SYSTEM > RESTART）して `Hablon` エンジンをコンパイルし、SELECT から **emmaz** を読み込みます。ダウンロードは約 110 MB（声の録音）。
 
 ## 操作
 

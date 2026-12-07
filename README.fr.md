@@ -16,10 +16,10 @@ Une femme qui parle et qui chante. Un script pour [monome norns](https://monome.
 Depuis maiden :
 
 ```
-;install https://github.com/buenosairesfront/EMMA_Z
+;install https://github.com/buenosairesfront/emmaz
 ```
 
-Puis **redémarrez norns** (SYSTEM > RESTART) pour compiler le moteur `Hablon`, et chargez **EMMA_Z** depuis SELECT. Le téléchargement fait environ 110 Mo (les enregistrements de la voix).
+Puis **redémarrez norns** (SYSTEM > RESTART) pour compiler le moteur `Hablon`, et chargez **emmaz** depuis SELECT. Le téléchargement fait environ 110 Mo (les enregistrements de la voix).
 
 ## Commandes
 

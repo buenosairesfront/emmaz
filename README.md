@@ -29,11 +29,11 @@ syllable.
 From maiden:
 
 ```
-;install https://github.com/buenosairesfront/EMMA_Z
+;install https://github.com/buenosairesfront/emmaz
 ```
 
 Then **restart norns** (SYSTEM > RESTART) so the `Hablon` engine compiles,
-and load **EMMA_Z** from SELECT. The download is about 110 MB (the voice
+and load **emmaz** from SELECT. The download is about 110 MB (the voice
 recordings).
 
 ## Controls

@@ -16,10 +16,10 @@ Eine Frau, die spricht und singt. Ein Script für [monome norns](https://monome.
 In maiden:
 
 ```
-;install https://github.com/buenosairesfront/EMMA_Z
+;install https://github.com/buenosairesfront/emmaz
 ```
 
-Dann **norns neu starten** (SYSTEM > RESTART), damit die Engine `Hablon` kompiliert, und **EMMA_Z** unter SELECT laden. Der Download ist etwa 110 MB groß (die Stimmaufnahmen).
+Dann **norns neu starten** (SYSTEM > RESTART), damit die Engine `Hablon` kompiliert, und **emmaz** unter SELECT laden. Der Download ist etwa 110 MB groß (die Stimmaufnahmen).
 
 ## Bedienung
 

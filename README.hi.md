@@ -16,10 +16,10 @@
 maiden से:
 
 ```
-;install https://github.com/buenosairesfront/EMMA_Z
+;install https://github.com/buenosairesfront/emmaz
 ```
 
-फिर **norns रीस्टार्ट करें** (SYSTEM > RESTART) ताकि `Hablon` इंजन कंपाइल हो, और SELECT से **EMMA_Z** लोड करें। डाउनलोड लगभग 110 MB है (आवाज़ की रिकॉर्डिंग)।
+फिर **norns रीस्टार्ट करें** (SYSTEM > RESTART) ताकि `Hablon` इंजन कंपाइल हो, और SELECT से **emmaz** लोड करें। डाउनलोड लगभग 110 MB है (आवाज़ की रिकॉर्डिंग)।
 
 ## नियंत्रण
 

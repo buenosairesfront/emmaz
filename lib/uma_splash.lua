@@ -418,9 +418,13 @@ local function sound_on(file)
     softcut.loop_end(v, dur)
     softcut.fade_time(v, 0.005)
     softcut.rec(v, 0)
-    softcut.position(v, 0)
-    softcut.play(v, 1)
+    softcut.play(v, 0)
   end
+  -- arrancar L y R juntas: si el engine esta cargando, configurar una voz
+  -- despues de la otra las desfasa unos ms y en mono L - R suena mucho mas fuerte
+  for v = 1, 2 do softcut.position(v, 0) end
+  for v = 1, 2 do softcut.play(v, 1) end
+  softcut.voice_sync(2, 1, 0)
 end
 
 local function sound_off()

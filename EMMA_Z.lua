@@ -1235,14 +1235,15 @@ local TCX = (TX0 + TX1) / 2
 local function glifo(txt, l, grande)
   local g = GLIFOS and GLIFOS[txt]
   if not g then return nil end
-  local gw, gh, d = g.w, 12, g.d
+  local gw, gh, d = g.w, g.h or 12, g.d
   if grande then gw, gh, d = g.W2, g.H2, g.D2 end
   local key = txt .. "|" .. l .. "|" .. (grande and "g" or "c")
   local s = glifo_cache[key]
   if not s then
-    -- medio tono: si queda en un gris bajo se apaga (los grises bajos rayan el OLED)
+    -- medio tono: en el verso (16 px) y si quedaría en un gris bajo (rayan el
+    -- OLED) va al nivel del trazo: más grueso pero entero y legible
     local medio = math.floor(l * 0.45 + 0.5)
-    if medio < 5 then medio = 0 end
+    if medio < 5 or not grande then medio = l end   -- en el verso, trazo pleno
     local px = {[48] = string.char(0), [49] = string.char(medio), [50] = string.char(l)}
     local t = {}
     for i = 1, gw * gh do t[i] = px[d:byte(i)] or px[48] end
@@ -1266,8 +1267,8 @@ local function draw_glifos()
       ren[fila] = (ren[fila] or 0) + (x > 0 and 2 or 0) + tw
       x = x + tw + 2
     end
-    local ALTO = 15
-    local y0 = math.floor(32 - fila * ALTO / 2)
+    local ALTO = 18
+    local y0 = math.max(9, math.floor(33 - fila * ALTO / 2))   -- debajo del rótulo POEM
     for i, w in ipairs(verso) do
       local p = pos[i]
       local l = i == actual and 15 or (i < actual and 7 or 9)

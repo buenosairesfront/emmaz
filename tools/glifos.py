@@ -3,7 +3,7 @@
   python3 tools/glifos.py
 
 Cada palabra de lib/ja/palabras.lua se dibuja dos veces con la Hiragino:
-  12 px de alto (w, d)       para el verso en modo POEM
+  16 px de alto (w, d, h)    para el verso en modo POEM
   22 px de alto (W2, D2, H2) para la palabra sola (hasta 61 px de ancho)
 Salida: lib/ja/glifos.lua. Niveles: 0 apagado, 1 medio, 2 pleno.
 """
@@ -35,7 +35,7 @@ def main():
         lista = Path(t) / "lista.txt"
         lineas = []
         for w in ws:
-            lineas.append(f"{FUENTE}\t11\t2\t12\t200\tc\t{w}")
+            lineas.append(f"{FUENTE}\t14.5\t3\t16\t61\tc\t{w}")
             lineas.append(f"{GRANDE}\t20\t4\t22\t61\tg\t{w}")
         lista.write_text("\n".join(lineas) + "\n", encoding="utf-8")
         out = subprocess.run(["swift", str(RAIZ / "tools/glifos.swift"), str(lista)],
@@ -44,12 +44,12 @@ def main():
     for w, (l1, l2) in zip(ws, zip(out[0::2], out[1::2])):
         _, h1, w1, hx1 = l1.split("\t")
         _, h2, w2, hx2 = l2.split("\t")
-        g[w] = cuantiza(hx1, int(w1), 12) + cuantiza(hx2, int(w2), 22)
+        g[w] = cuantiza(hx1, int(w1), 16) + cuantiza(hx2, int(w2), 22)
     L = ["-- generado por tools/glifos.py: no editar a mano",
-         "-- w, d: 12 filas (verso) · W2, D2, H2: 22 filas (palabra sola); 0 apagado, 1 medio, 2 pleno",
+         "-- w, d, h: 16 filas (verso) · W2, D2, H2: 22 filas (palabra sola); 0 apagado, 1 medio, 2 pleno",
          "return {"]
     for w, (a, d, b, d2) in g.items():
-        L.append(f'  ["{w}"] = {{ w = {a}, d = "{d}", W2 = {b}, H2 = 22, D2 = "{d2}" }},')
+        L.append(f'  ["{w}"] = {{ w = {a}, h = 16, d = "{d}", W2 = {b}, H2 = 22, D2 = "{d2}" }},')
     L += ["}", ""]
     (RAIZ / "lib/ja/glifos.lua").write_text("\n".join(L), encoding="utf-8")
     print(f"listo: {len(g)} palabras en lib/ja/glifos.lua")
